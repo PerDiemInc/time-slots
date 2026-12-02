@@ -115,7 +115,7 @@ Specific dates are **closed** or have **different hours** (e.g. holiday closed, 
 
 | Pre-sale with endDate; Jan 2 & 3 closed by override | Start Jan 1, end Jan 7 | Next 7 available dates = 1, 4, 5, 6, 7 (skip 2 & 3) | Closed overrides are still excluded inside the range. |
 | No endDate; Jan 2 & 3 closed by override | Start Jan 1 | Next 7 dates = 1, 4, 5, 6, 7, 8, 9 (skip 2 & 3) | Same: closed dates never appear. |
-| Store normally closed Sat–Sun; pre-sale with endDate, no override | Start Jan 1, end Jan 10 | All 10 calendar days (1–10) included | Pre-sale can include days that are normally closed. |
+| Store normally closed Sat–Sun; pre-sale with endDate, no override | Start Jan 1, end Jan 10 | Only open dates (1–5, 8–10) included | The pre-sale date range does not open normally closed days. |
 | Store normally closed Sat–Sun; override opens Jan 6 & 7 | Start Jan 1, end Jan 10 | All 10 days (1–10) included | Override opens normally closed days; they appear. |
 | Store normally closed Sat–Sun; override closes Jan 6 & 7 (explicit closed) | Start Jan 1, no endDate | Next 7 dates exclude Jan 6 & 7 | Closed override removes those days. |
 
