@@ -87,8 +87,7 @@ export function getNextAvailableDates({
 
 		if (
 			!todayBusinessHours?.length &&
-			!todayBusinessHoursOverride.length &&
-			!endDate
+			!todayBusinessHoursOverride.length
 		) {
 			continue;
 		}

@@ -470,7 +470,7 @@ describe("getNextAvailableDates", () => {
 			});
 		});
 
-		it("should handle endDate with preSaleDates", () => {
+		it("should intersect preSaleDates with open days before endDate", () => {
 			const startDate = new Date("2024-01-01T00:00:00.000Z");
 			const endDate = new Date("2024-01-15T23:59:59.999Z");
 			const preSaleDates = [
@@ -496,8 +496,6 @@ describe("getNextAvailableDates", () => {
 
 			const expectedArray = [
 				new Date("2024-01-01T00:00:00.000Z"),
-				new Date("2024-01-05T00:00:00.000Z"),
-				new Date("2024-01-10T00:00:00.000Z"),
 				new Date("2024-01-15T00:00:00.000Z"),
 			];
 
@@ -605,7 +603,7 @@ describe("getNextAvailableDates", () => {
 				{ day: 5, startTime: "08:00", endTime: "20:00" },
 			];
 
-			it("with endDate and no override: includes days closed per regular hours (pre-sale)", () => {
+			it("with endDate and no override: excludes days closed per regular hours (pre-sale)", () => {
 				const startDate = new Date("2024-01-01T00:00:00.000Z");
 				const endDate = new Date("2024-01-10T23:59:59.999Z");
 
@@ -618,15 +616,27 @@ describe("getNextAvailableDates", () => {
 					businessHoursOverrides: [],
 				});
 
-				expect(result.length).toBe(10);
+				expect(result.length).toBe(8);
 				expect(result.map((d) => d.getUTCDate())).toEqual([
-					1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+					1, 2, 3, 4, 5, 8, 9, 10,
 				]);
-				expect(result.map((d) => d.getUTCDate())).toContain(6);
-				expect(result.map((d) => d.getUTCDate())).toContain(7);
+				expect(result.map((d) => d.getUTCDate())).not.toContain(6);
+				expect(result.map((d) => d.getUTCDate())).not.toContain(7);
 				result.forEach((el) => {
 					expect(el).toEqual(expect.any(Date));
 				});
+			});
+
+			it("returns no dates when the entire availability window is closed", () => {
+				expect(
+					getNextAvailableDates({
+						startDate: new Date("2024-01-06T00:00:00.000Z"),
+						endDate: new Date("2024-01-07T23:59:59.999Z"),
+						datesCount: 2,
+						timeZone: "UTC",
+						businessHours: weekdaysOnlyBusinessHours,
+					}),
+				).toEqual([]);
 			});
 
 			it("with endDate: includes those days when override opens them", () => {

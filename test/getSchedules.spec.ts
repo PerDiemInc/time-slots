@@ -58,6 +58,57 @@ function makePrepTimeSettings(
 }
 
 describe("getSchedules", () => {
+	describe("custom presale pickup days", () => {
+		beforeEach(() => {
+			vi.useFakeTimers();
+			vi.setSystemTime(new Date("2026-07-01T12:00:00.000Z"));
+		});
+
+		afterEach(() => vi.useRealTimers());
+
+		it.each([false, true])(
+			"excludes closed weekends with use_store_hours_due=%s",
+			(useStoreHours) => {
+				const location = makeLocation({
+					timezone: "America/New_York",
+					pickup_hours: allDaysPickupHours.filter(
+						({ day }) => day >= 1 && day <= 5,
+					),
+				});
+				const { schedule } = getSchedules({
+					store: makeStore({
+						preSaleConfig: {
+							active: true,
+							use_store_hours_due: useStoreHours,
+							due_start_date: "2026-07-02",
+							due_end_date: "2026-07-06",
+							due_start_time: "12:00",
+							due_end_time: "14:00",
+						},
+					}),
+					locations: [location],
+					cartItems: [{ preSale: true }],
+					fulfillmentPreference: "PICKUP",
+					prepTimeSettings: makePrepTimeSettings(),
+					currentLocation: location,
+				});
+
+				expect(schedule.map(({ date }) => date.toISOString())).toEqual([
+					"2026-07-02T04:00:00.000Z",
+					"2026-07-03T04:00:00.000Z",
+					"2026-07-06T04:00:00.000Z",
+				]);
+				expect(schedule[0]?.slots[0]).toEqual(
+					new Date(
+						useStoreHours
+							? "2026-07-02T13:00:00.000Z"
+							: "2026-07-02T16:00:00.000Z",
+					),
+				);
+			},
+		);
+	});
+
 	describe("When calling with a 7-day future order window and UTC timezone", () => {
 		it("should return a schedule with 7 days of time slots", () => {
 			vi.useFakeTimers();
